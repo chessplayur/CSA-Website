@@ -1,0 +1,255 @@
+      <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pokemon WRG Booster Pack</title>
+<style>
+body {
+  font-family: 'Times New Roman', Times, serif;
+  background-color: #f3f3f3;
+  text-align: center;
+  padding-top: 50px;
+}
+
+button {
+  font-size: 18px;
+  padding: 10px 20px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+.result {
+  margin-top: 30px;
+  font-size: 22px;
+  color: #2c3e50;
+}
+
+.card-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.images-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 15px;
+}
+
+.card-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card-img {
+  width: 120px;
+  height: auto;
+  border: 2px solid #ccc;
+  box-shadow: 2px 2px 8px #aaa;
+  border-radius: 10px;
+}
+
+.count {
+  margin-top: 5px;
+  font-weight: bold;
+  color: #333;
+}
+
+h2 {
+  margin-top: 20px;
+  font-size: 26px;
+}
+</style>
+</head>
+<body>
+
+<h1>Welcome to Pokemon WRG!</h1>
+<p>Open a booster pack and build your collection!</p>
+
+<button onclick="openBooster()">Open Booster Pack</button>
+<button onclick="viewCollection()">View Collection</button>
+
+<div class="card-container" id="cardContainer" style="display:none;">
+  <div class="result" id="result"></div>
+  <div class="images-container" id="imagesContainer"></div>
+</div>
+
+<div class="card-container" id="collectionContainer" style="display:none;">
+  <h2>Your Collection</h2>
+  <label for="sortRarity">Sort by Rarity: </label>
+  <select id="sortRarity" onchange="sortCollection()">
+    <option value="all">All</option>
+    <option value="1D">1D</option>
+    <option value="2D">2D</option>
+    <option value="3D">3D</option>
+    <option value="4D">4D</option>
+    <option value="1 Star">1 Star</option>
+    <option value="2 Star">2 Star</option>
+    <option value="Champion">Champion</option>
+  </select>
+  <div class="images-container" id="collectionImages"></div>
+</div>
+
+<script>
+// Card list with placeholder images and weights
+const pokemonCards = [
+   { name: "Bulbasaur", rarity: "1D", image: "bulbasaur.png", weight: 50 },
+   { name: "Ivysaur", rarity: "2D", image: "ivysaur.png", weight: 30 },
+   { name: "Venusaur", rarity: "3D", image: "venusaur.png", weight: 15 },
+   { name: "Venusaur EX", rarity: "4D", image: "venusaurex.png", weight: 5 },
+   { name: "Caterpie", rarity: "1D", image: "caterpie.png", weight: 50 },
+   { name: "Metapod", rarity: "1D", image: "metapod.png", weight: 50 },
+   { name: "Butterfree", rarity: "3D", image: "butterfree.png", weight: 15 },
+   { name: "Weedle", rarity: "1D", image: "weedle.png", weight: 50 },
+   { name: "Kakuna", rarity: "1D", image: "kakuna.png", weight: 50 },
+   { name: "Beedrill", rarity: "3D", image: "beedrill.png", weight: 15 },
+   { name: "Oddish", rarity: "1D", image: "oddish.png", weight: 50 },
+   { name: "Gloom", rarity: "2D", image: "gloom.png", weight: 30 },
+   { name: "Vileplume", rarity: "3D", image: "vileplume.png", weight: 15 },
+   { name: "Paras", rarity: "1D", image: "paras.png", weight: 50 },
+   { name: "Parasect", rarity: "2D", image: "parasect.png", weight: 30 },
+   { name: "Venonat", rarity: "1D", image: "venonat.png", weight: 50 },
+   { name: "Venomoth", rarity: "2D", image: "venomoth.png", weight: 30 },
+   { name: "Bellsprout", rarity: "1D", image: "bellsprout.png", weight: 50 },
+   { name: "Weepinbell", rarity: "1D", image: "weepinbell.png", weight: 50 },
+   { name: "Victreebel", rarity: "3D", image: "victreebel.png", weight: 15 },
+   { name: "Exeggcute", rarity: "1D", image: "exeggcute.png", weight: 50 },
+   { name: "Exeggutor", rarity: "3D", image: "exeggutor.png", weight: 15 },
+   { name: "Exeggutor EX", rarity: "4D", image: "exeggutorex.png", weight: 5 },
+   { name: "Tangela", rarity: "1D", image: "tangela.png", weight: 50 },
+   { name: "Scyther", rarity: "1D", image: "scyther.png", weight: 50 },
+   { name: "Pinsir", rarity: "2D", image: "pinsir.png", weight: 30 },
+   { name: "Cottonee", rarity: "1D", image: "cottonee.png", weight: 50 },
+   { name: "Whimsicott", rarity: "2D", image: "whimsicott.png", weight: 30 },
+   { name: "Petilil", rarity: "1D", image: "petilil.png", weight: 50 },
+   { name: "Lilligant", rarity: "2D", image: "lilligant.png", weight: 30 },
+   { name: "Skiddo", rarity: "1D", image: "skiddo.png", weight: 50 },
+   { name: "Gogoat", rarity: "2D", image: "gogoat.png", weight: 30 },
+   { name: "Charmander", rarity: "1D", image: "charmander.png", weight: 50 },
+   { name: "Charmeleon", rarity: "2D", image: "charmeleon.png", weight: 30 },
+   { name: "Charizard", rarity: "3D", image: "charizard.png", weight: 15 },
+   { name: "Charizard EX", rarity: "4D", image: "charizardex.png", weight: 5 },
+   { name: "Vulpix", rarity: "1D", image: "vulpix.png", weight: 50 },
+   { name: "Ninetales", rarity: "2D", image: "ninetales.png", weight: 30 },
+   { name: "Growlithe", rarity: "1D", image: "growlithe.png", weight: 50 },
+   { name: "Arcanine", rarity: "3D", image: "arcanine.png", weight: 15 },
+   { name: "Arcanine EX", rarity: "4D", image: "arcanineex.png", weight: 5 },
+   { name: "Ponyta", rarity: "1D", image: "ponyta.png", weight: 50 },
+   { name: "Rapidash", rarity: "2D", image: "rapidash.png", weight: 30 },
+   { name: "Magmar", rarity: "1D", image: "magmar.png", weight: 50 },
+   { name: "Flareon", rarity: "2D", image: "flareon.png", weight: 30 },
+   { name: "Moltres", rarity: "3D", image: "moltres.png", weight: 15 },
+   { name: "Moltres EX", rarity: "4D", image: "moltresex.png", weight: 5 },
+   { name: "Pikachu Special", rarity: "1 Star", image: "pikachu.png", weight: 50 },
+   { name: "Raichu Advanced", rarity: "2 Star", image: "raichu.png", weight: 25 },
+   { name: "Mewtwo Champion", rarity: "Champion", image: "mewtwochampion.png", weight: 5 }
+];
+
+
+// Weighted random selection
+function pickWeighted(cards, count) {
+  const selected = [];
+  const totalWeight = cards.reduce((sum, card) => sum + card.weight, 0);
+  for (let i = 0; i < count; i++) {
+    let rand = Math.random() * totalWeight;
+    for (const card of cards) {
+      if (rand < card.weight) {
+        selected.push(card);
+        break;
+      }
+      rand -= card.weight;
+    }
+  }
+  return selected;
+}
+
+// Open booster pack
+function openBooster() {
+  const selectedCards = pickWeighted(pokemonCards, 5);
+
+  // Show names
+  const names = selectedCards.map(c => `${c.name} (${c.rarity})`).join(", ");
+  document.getElementById("result").textContent = "You got: " + names;
+
+  // Show images
+  const imagesContainer = document.getElementById("imagesContainer");
+  imagesContainer.innerHTML = "";
+  selectedCards.forEach(card => {
+    const img = document.createElement("img");
+    img.src = card.image;
+    img.alt = card.name;
+    img.className = "card-img";
+    imagesContainer.appendChild(img);
+  });
+  document.getElementById("cardContainer").style.display = "flex";
+
+  // Save to localStorage
+  let collection = JSON.parse(localStorage.getItem("collection")) || [];
+  selectedCards.forEach(card => {
+    const existing = collection.find(c => c.name === card.name);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      collection.push({ ...card, count: 1 });
+    }
+  });
+  localStorage.setItem("collection", JSON.stringify(collection));
+}
+
+// View collection
+function viewCollection() {
+  const collection = JSON.parse(localStorage.getItem("collection")) || [];
+  displayCollection(collection);
+}
+
+// Display collection
+function displayCollection(collection) {
+  const container = document.getElementById("collectionImages");
+  container.innerHTML = "";
+  collection.forEach(card => {
+    const box = document.createElement("div");
+    box.className = "card-box";
+
+    const img = document.createElement("img");
+    img.src = card.image;
+    img.alt = card.name;
+    img.className = "card-img";
+
+    const count = document.createElement("div");
+    count.className = "count";
+    count.textContent = `${card.name} (${card.rarity}) x${card.count}`;
+
+    box.appendChild(img);
+    box.appendChild(count);
+    container.appendChild(box);
+  });
+  document.getElementById("collectionContainer").style.display = "flex";
+}
+
+// Sort collection
+function sortCollection() {
+  const rarity = document.getElementById("sortRarity").value;
+  let collection = JSON.parse(localStorage.getItem("collection")) || [];
+  if (rarity !== "all") {
+    collection = collection.filter(c => c.rarity === rarity);
+  }
+  displayCollection(collection);
+}
+</script>
+<a href="index.html" class="back-link">← Back to Home</a>
+<link rel="stylesheet" href="styles.css">
+</body>
+</html>
+
+      
+      
+      
+      
+      
+      
+      
+     

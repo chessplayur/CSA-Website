@@ -1,0 +1,248 @@
+#chess {
+    width: 300px;
+    height: 300px;
+}
+#badminton {
+    width: 300px;
+    height: 300px;
+}
+#puzzler {
+    width:400px;
+    height:auto;
+}
+#pokemon {
+    height: auto;
+    width:550px;
+}
+#nim {
+    width: 300px;
+    height: 300px;
+}
+#calc {
+    width: 300px;
+    height: 400px;
+}
+#hangman {
+    width: 400px;
+    height: 300px;
+}
+.projects-grid {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 320px;
+}
+
+/* Hide description by default */
+.project-card p {
+    display: none;
+    text-align: center;
+}
+
+/* Show description on hover */
+.project-card:hover p {
+    display: block;
+}
+
+
+/* Base reset */
+/* ===== PROJECTS GRID (SIDE-BY-SIDE IMAGES) ===== */
+.projects-grid {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* Each project card */
+.project-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 500px;
+    text-align: center;
+}
+
+/* Image + hover text container (uses your existing rules) */
+.project-card .image-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Keep hover text aligned to the right */
+.project-card p {
+    max-width: 200px;
+}
+
+/* Responsive stacking */
+@media (max-width: 900px) {
+    .projects-grid {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    height: 100%;
+}
+/* Hide text by default */
+p {
+  display: none;
+}
+
+/* NEW: container for image + text */
+.image-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Show text when hovering the image container */
+.image-container:hover p {
+  display: block;
+}
+
+/* Keep your link hover */
+a:hover {
+  color: #fe5dbe;
+  font-size: 20px;
+  text-decoration-style: wavy;
+}
+
+/* Keep your heading style */
+h1 {
+  text-align: center;
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+  text-shadow: 1px 1px #ff0000;
+  text-decoration: underline;
+}
+
+/* Image base style */
+img {
+  border-color: darkmagenta;
+  border-radius: 20px;
+  border-style: solid;
+}
+
+/* Image hover effect */
+.image-container:hover img {
+  border-color: fuchsia;
+  border-width: 5px;
+  border-style: inset;
+}
+
+/* Layout container */
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar styles */
+.layout-sidebar {
+    width: 240px;
+    background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+    color: white;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+    border-right: 1px solid #374151;
+    font-size: 16px;
+    position: relative;
+    flex-grow: 1px;
+}
+
+.layout-sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 15px 25px;
+    border-radius: 8px 0 0 8px;
+    margin: 5px 10px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.layout-sidebar a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background-color: #3b82f6;
+    border-radius: 8px 0 0 8px;
+    z-index: -1;
+    transition: width 0.3s ease;
+}
+
+.layout-sidebar a:hover::before {
+    width: 100%;
+}
+
+.layout-sidebar a.active {
+    background-color: #2563eb;
+    font-weight: bold;
+    color: white;
+}
+
+/* Main content */
+.layout-main {
+    flex: 1;
+    padding: 30px;
+    background-color: lightblue;
+    transition: margin-left 0.3s ease;
+}
+
+/* Menu toggle button */
+.menu-toggle {
+    display: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1100;
+    background-color: #1f2937;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+/* Responsive for mobile */
+@media screen and (max-width: 768px) {
+    .layout-sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        height: 100%;
+        z-index: 1000;
+    }
+
+    .layout-sidebar.open {
+        left: 0;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .layout-main {
+        padding: 20px;
+    }
+}
+h2 {
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+}

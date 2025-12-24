@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <title>Nim Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .game {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .pile {
+            font-size: 24px;
+            margin: 15px 0;
+        }
+
+        .score {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .top-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game">
+    <div class="top-buttons">
+        <!-- CHANGE href TO YOUR REAL HOME PAGE -->
+        <a href="index.html">⬅ Home</a>
+        <button onclick="restartGame()">🔄 Restart</button>
+    </div>
+
+    <h1>Nim Game</h1>
+
+    <p id="status"></p>
+    <div class="pile" id="pile"></div>
+
+    <div id="controls"></div>
+
+    <div class="score">
+        Player: <span id="pScore">0</span> |
+        Bot: <span id="bScore">0</span>
+    </div>
+</div>
+
+<script src="nim.js"></script>
+</body>
+</html>

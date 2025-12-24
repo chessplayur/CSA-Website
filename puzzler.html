@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag & Drop Chess Puzzles</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: burlywood;
+            color: #fff;
+            margin: 0;
+        }
+        #game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            padding: 20px;
+        }
+        #chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            width: 480px;
+            height: 480px;
+           
+        }
+        .square {
+            width: 60px;
+            height: 60px;
+            font-size: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+        .light { background-color: #f0d9b5; }
+        .dark { background-color: #b58863; }
+
+        .piece {
+            cursor: grab;
+        }
+        .piece.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .white-piece { color: #f8f8f8; text-shadow: 0 1px 3px #000; }
+        .black-piece { color: #444444; text-shadow: 0 1px 3px #fff; }
+
+        .highlight-correct {
+            box-shadow: inset 0 0 15px 5px rgba(76, 175, 80, 0.8);
+        }
+        .highlight-incorrect {
+            box-shadow: inset 0 0 15px 5px rgba(244, 67, 54, 0.8);
+        }
+        .drag-over {
+            background-color: #6a9c78 !important;
+        }
+
+        #puzzle-info {
+            max-width: 300px;
+            background-color: #444;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h1 {
+            margin: 0 0 15px 0;
+            color: #eee;
+        }
+        #puzzle-description {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            min-height: 40px;
+        }
+        #feedback {
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 30px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .correct { color: #4CAF50; }
+        .incorrect { color: #F44336; }
+        .success { color: #ffeb3b; }
+        .puzzle-nav-buttons {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 15px;
+        }
+        button {
+            background-color: #6a9c78;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #588a68;
+        }
+        button:disabled {
+            background-color: #777;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="chessboard"></div>
+    <div id="puzzle-info">
+        <h1>Chess Puzzle</h1>
+        <div id="puzzle-description"></div>
+        <div id="feedback"></div>
+        <button id="restart-puzzle">Restart Puzzle</button>
+        <div class="puzzle-nav-buttons">
+            <button id="prev-puzzle" disabled>&lt; Previous</button>
+            <button id="next-puzzle">Next &gt;</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const chessboard = document.getElementById('chessboard');
+    const descriptionEl = document.getElementById('puzzle-description');
+    const feedbackEl = document.getElementById('feedback');
+    const restartBtn = document.getElementById('restart-puzzle');
+    const prevPuzzleBtn = document.getElementById('prev-puzzle');
+    const nextPuzzleBtn = document.getElementById('next-puzzle');
+
+    const pieces = {
+        'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔',
+        'p': '♟', 'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚'
+    };
+
+    // --- ALL PUZZLES DEFINED HERE ---
+    const allPuzzles = [
+        {
+            name: "Original Puzzle",
+            startFen: '4r1k1/p1pq2pp/1p1ppr2/n4p2/P1PP1P2/2PBPQ2/6PP/R3R1K1 w - - 2 19',
+            solution: [
+                { move: 'e4', from: 'e3', to: 'e4', description: "Original Puzzle: White to move. Find the best move for White." }
+            ]
+        },
+        {
+            name: "King to E5 Sequence Puzzle", // Updated name
+            startFen: '6k1/p4p1p/2p4r/2Np1b2/3K1p1P/P2B2n1/1PPR2P1/8 w - - 6 30',
+            solution: [
+                { move: 'Ke5', from: 'd4', to: 'e5', description: "White to move." },
+                { move: 'Bxd3', from: 'f5', to: 'd3', description: "Black plays Bxd3. Now White to play.", opponentMove: true },
+                { move: 'cxd3', from: 'c2', to: 'd3', description: "White to move. " } // White's second move
+            ]
+        }
+        // Add more puzzles here in the same format
+    ];
+
+    let currentPuzzleIndex = 0; // Start with the first puzzle
+    let currentPuzzle; // Will hold the currently loaded puzzle object
+    let currentStepIndex = 0;
+    let draggedElement = null;
+    let startSquareIndex = null;
+    let puzzleActive = true;
+
+    function algebraicToIndex(alg) {
+        if (!alg || alg.length < 2) return -1;
+        const file = alg.charCodeAt(0) - 'a'.charCodeAt(0);
+        const rank = 8 - parseInt(alg.charAt(1));
+        return rank * 8 + file;
+    }
+
+    function createBoard() {
+        chessboard.innerHTML = '';
+        for (let i = 0; i < 64; i++) {
+            const square = document.createElement('div');
+            const row = Math.floor(i / 8);
+            const col = i % 8;
+            square.classList.add('square', (row + col) % 2 === 0 ? 'light' : 'dark');
+            square.dataset.index = i;
+
+            square.addEventListener('dragover', onDragOver);
+            square.addEventListener('dragenter', onDragEnter);
+            square.addEventListener('dragleave', onDragLeave);
+            square.addEventListener('drop', onDrop);
+
+            chessboard.appendChild(square);
+        }
+    }
+
+    function loadPuzzle() {
+        currentPuzzle = allPuzzles[currentPuzzleIndex]; // Get the current puzzle object
+        currentStepIndex = 0;
+        puzzleActive = true;
+        feedbackEl.textContent = '';
+        feedbackEl.className = '';
+        descriptionEl.textContent = currentPuzzle.solution[0].description; // Use currentPuzzle
+
+        const fenParts = currentPuzzle.startFen.split(' '); // Use currentPuzzle
+        const boardState = fenParts[0];
+
+        document.querySelectorAll('.square').forEach(sq => {
+            sq.innerHTML = '';
+            sq.classList.remove('white-piece', 'black-piece');
+        });
+
+        let rank = 0, file = 0;
+        for (const char of boardState) {
+            if (char === '/') {
+                rank++;
+                file = 0;
+            } else if (isNaN(parseInt(char))) {
+                const squareIndex = rank * 8 + file;
+                const square = document.querySelector(`.square[data-index='${squareIndex}']`);
+                if(square) {
+                    const pieceElement = document.createElement('span');
+                    pieceElement.classList.add('piece');
+                    pieceElement.textContent = pieces[char];
+                    pieceElement.draggable = true;
+
+                    pieceElement.addEventListener('dragstart', onDragStart);
+                    pieceElement.addEventListener('dragend', onDragEnd);
+
+                    if (char === char.toUpperCase()) {
+                        pieceElement.classList.add('white-piece');
+                    } else {
+                        pieceElement.classList.add('black-piece');
+                    }
+                    square.appendChild(pieceElement);
+                }
+                file++;
+            } else {
+                file += parseInt(char);
+            }
+        }
+        updateNavigationButtons();
+    }
+
+    function onDragStart(e) {
+        if (!puzzleActive) {
+            e.preventDefault();
+            return;
+        }
+        draggedElement = e.target;
+        const startSquare = draggedElement.closest('.square');
+        if (startSquare) {
+            startSquareIndex = startSquare.dataset.index;
+        }
+        setTimeout(() => e.target.classList.add('dragging'), 0);
+    }
+
+    function onDragEnd(e) {
+        e.target.classList.remove('dragging');
+    }
+
+    function onDragOver(e) {
+        if(puzzleActive) e.preventDefault();
+    }
+
+    function onDragEnter(e) {
+        if(!puzzleActive) return;
+        e.preventDefault();
+        const targetSquare = e.target.closest('.square');
+        if (targetSquare) targetSquare.classList.add('drag-over');
+    }
+
+    function onDragLeave(e) {
+        const targetSquare = e.target.closest('.square');
+        if (targetSquare) targetSquare.classList.remove('drag-over');
+    }
+
+    function onDrop(e) {
+        if (!puzzleActive) return;
+        e.preventDefault();
+        const toSquare = e.target.closest('.square');
+        if (!toSquare || startSquareIndex === null) return;
+        toSquare.classList.remove('drag-over');
+
+        const toIndex = toSquare.dataset.index;
+        if (startSquareIndex === toIndex) return;
+
+        checkSolution(parseInt(startSquareIndex), parseInt(toIndex));
+        startSquareIndex = null;
+    }
+
+    function checkSolution(fromIndex, toIndex) {
+        const currentMove = currentPuzzle.solution[currentStepIndex]; // Use currentPuzzle
+        const expectedFromIndex = algebraicToIndex(currentMove.from);
+        const expectedToIndex = algebraicToIndex(currentMove.to);
+
+        if (fromIndex === expectedFromIndex && toIndex === expectedToIndex) {
+            handleCorrectMove(fromIndex, toIndex);
+        } else {
+            handleIncorrectMove(fromIndex, toIndex);
+        }
+    }
+
+    function handleCorrectMove(fromIndex, toIndex) {
+        feedbackEl.textContent = 'Correct!';
+        feedbackEl.className = 'correct';
+
+        const toSquare = document.querySelector(`.square[data-index='${toIndex}']`);
+        // Remove existing piece if it's a capture (for both player and opponent moves)
+        toSquare.innerHTML = '';
+        toSquare.appendChild(draggedElement); // Move the piece
+        highlightMove(fromIndex, toIndex, true);
+
+        currentStepIndex++;
+
+        if (currentStepIndex >= currentPuzzle.solution.length) { // Use currentPuzzle
+            feedbackEl.textContent = 'Puzzle Complete!';
+            feedbackEl.className = 'success';
+            descriptionEl.textContent = "Sequence solved!";
+            puzzleActive = false;
+            return;
+        }
+
+        // Handle opponent's move if it's the next step
+        setTimeout(() => {
+            const nextStep = currentPuzzle.solution[currentStepIndex];
+            if (nextStep && nextStep.opponentMove) {
+                const oppFromIdx = algebraicToIndex(nextStep.from);
+                const oppToIdx = algebraicToIndex(nextStep.to);
+
+                const oppFromSq = document.querySelector(`.square[data-index='${oppFromIdx}']`);
+                const oppToSq = document.querySelector(`.square[data-index='${oppToIdx}']`);
+                const oppPiece = oppFromSq ? oppFromSq.querySelector('.piece') : null; // Ensure oppFromSq exists
+
+                if (oppPiece) {
+                    oppToSq.innerHTML = ''; // Capture opponent's piece if any
+                    oppToSq.appendChild(oppPiece);
+                }
+                highlightMove(oppFromIdx, oppToIdx, true); // Highlight opponent's move
+                currentStepIndex++;
+
+                if(currentStepIndex < currentPuzzle.solution.length) {
+                    descriptionEl.textContent = currentPuzzle.solution[currentStepIndex].description;
+                } else {
+                    feedbackEl.textContent = 'Puzzle Complete!';
+                    feedbackEl.className = 'success';
+                    descriptionEl.textContent = "Sequence solved!";
+                    puzzleActive = false;
+                }
+            }
+        }, 700); // Short delay for opponent's move
+    }
+
+
+    function handleIncorrectMove(fromIndex, toIndex) {
+        feedbackEl.textContent = 'Incorrect, try again.';
+        feedbackEl.className = 'incorrect';
+        highlightMove(fromIndex, toIndex, false);
+    }
+
+    function highlightMove(fromIndex, toIndex, isCorrect) {
+        const fromSquare = document.querySelector(`.square[data-index='${fromIndex}']`);
+        const toSquare = document.querySelector(`.square[data-index='${toIndex}']`);
+        const highlightClass = isCorrect ? 'highlight-correct' : 'highlight-incorrect';
+
+        if (fromSquare) fromSquare.classList.add(highlightClass);
+        if (toSquare) toSquare.classList.add(highlightClass);
+
+        setTimeout(() => {
+            if (fromSquare) fromSquare.classList.remove(highlightClass);
+            if (toSquare) toSquare.classList.remove(highlightClass);
+        }, 1000);
+    }
+
+    function updateNavigationButtons() {
+        prevPuzzleBtn.disabled = (currentPuzzleIndex === 0);
+        nextPuzzleBtn.disabled = (currentPuzzleIndex === allPuzzles.length - 1);
+    }
+
+    restartBtn.addEventListener('click', () => {
+        createBoard();
+        loadPuzzle(); // Reloads the current puzzle
+    });
+
+    nextPuzzleBtn.addEventListener('click', () => {
+        if (currentPuzzleIndex < allPuzzles.length - 1) {
+            currentPuzzleIndex++;
+            createBoard(); // Clear board before loading new puzzle
+            loadPuzzle();
+        }
+    });
+
+    prevPuzzleBtn.addEventListener('click', () => {
+        if (currentPuzzleIndex > 0) {
+            currentPuzzleIndex--;
+            createBoard(); // Clear board before loading new puzzle
+            loadPuzzle();
+        }
+    });
+
+    // Initial load
+    createBoard();
+    loadPuzzle(); // Load the first puzzle
+</script>
+<h1><a href="index.html" class="back-link">← Back to Home</a></h1>
+<link rel="stylesheet" href="styles.css">
+</body>
+</html>

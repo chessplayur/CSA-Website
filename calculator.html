@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<link rel="stylesheet" href="styles.css">
+    <div class="page">
+        <div class="calculator">
+    <meta charset="UTF-8">
+    <title>RBHS Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: monospace;
+            background: #dcdcdc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculator {
+            width: 380px;
+            background: #f2f2f2;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: right;
+            border: none;
+            padding: 10px;
+            margin-bottom: 6px;
+        }
+
+        #topDisplay {
+            background: #e6e6f0;
+            font-size: 16px;
+        }
+
+        #display {
+            background: white;
+            font-size: 30px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        button {
+            padding: 14px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            background: #eee;
+        }
+
+        button:hover {
+            background: #ddd;
+        }
+
+        .eq {
+            background: #4682b4;
+            color: white;
+        }
+
+        .ac {
+            background: #dc143c;
+            color: white;
+        }
+
+        .inv {
+            background: #ffd700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <input id="topDisplay" readonly>
+    <input id="display" readonly>
+
+    <div class="buttons">
+        <!-- Row 1 -->
+        <button onclick="press('x^2')">x²</button>
+        <button onclick="press('(')">(</button>
+        <button onclick="press(')')">)</button>
+        <button onclick="press('%')">%</button>
+        <button onclick="press('DEL')">DEL</button>
+
+        <!-- Row 2 -->
+        <button onclick="press('7')">7</button>
+        <button onclick="press('8')">8</button>
+        <button onclick="press('9')">9</button>
+        <button onclick="press('/')">÷</button>
+        <button class="ac" onclick="press('AC')">AC</button>
+
+        <!-- Row 3 -->
+        <button onclick="press('4')">4</button>
+        <button onclick="press('5')">5</button>
+        <button onclick="press('6')">6</button>
+        <button onclick="press('*')">×</button>
+        <button onclick="press('CLR')">CLR</button>
+
+        <!-- Row 4 -->
+        <button onclick="press('1')">1</button>
+        <button onclick="press('2')">2</button>
+        <button onclick="press('3')">3</button>
+        <button onclick="press('-')">−</button>
+        <button onclick="press('π')">π</button>
+
+        <!-- Row 5 -->
+        <button onclick="press('0')">0</button>
+        <button onclick="press('.')">.</button>
+        <button onclick="press('S↔D')">S↔D</button>
+        <button onclick="press('+')">+</button>
+        <button class="eq" onclick="press('=')">=</button>
+
+        <!-- Row 6 -->
+        <button onclick="press('sin')">sin</button>
+        <button onclick="press('cos')">cos</button>
+        <button onclick="press('tan')">tan</button>
+        <button onclick="press('DEG')">DEG</button>
+        <button onclick="press('RAD')">RAD</button>
+
+        <!-- Row 7 -->
+        <button onclick="press('log')">log</button>
+        <button onclick="press('ln')">ln</button>
+        <button onclick="press('√')">√</button>
+        <button onclick="press('^')">^</button>
+        <button class="inv" onclick="press('INV')">INV</button>
+    </div>
+</div>
+<a href="index.html" class="back-link">← Back to Home</a>
+
+<!-- LINK YOUR JS HERE -->
+<script src="calculator.js"></script>
+</body>
+</html>

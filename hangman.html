@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Phrase Solver Game</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body { font-family: Arial, sans-serif; text-align: center; }
+#phrase { font-size: 24px; letter-spacing: 4px; margin: 20px; }
+button { margin: 5px; padding: 8px 12px; }
+input { padding: 6px; }
+.score { margin-top: 10px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Phrase Solver (Hangman)</h1>
+
+<a href="index.html">⬅ Back to Home</a>
+
+<div id="phrase">Loading...</div>
+
+<div>
+    <input id="guessInput" maxlength="1" placeholder="Letter">
+    <button onclick="guessLetter()">Guess Letter</button>
+</div>
+
+<div>
+    <input id="solveInput" placeholder="Solve phrase">
+    <button onclick="solvePhrase()">Solve</button>
+</div>
+
+<div class="score">
+    <p id="turn">Turn: Player 1</p>
+    <p id="scores">Player 1: 0 | Player 2: 0</p>
+</div>
+
+<button onclick="restartGame()">Restart Game</button>
+
+<script src="hangman.js"></script>
+</body>
+</html>
